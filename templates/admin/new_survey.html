@@ -1,0 +1,152 @@
+{% extends "admin/base.html" %}
+
+{% block title %}创建新调查 - 投票系统管理后台{% endblock %}
+
+{% block header_title %}创建新调查{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('admin.dashboard') }}" class="btn">
+    <i class="ri-arrow-left-line"></i> 返回仪表盘
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2><i class="ri-file-add-line"></i> 新调查信息</h2>
+    </div>
+    
+    <div class="survey-form-container">
+        <form method="POST" action="{{ url_for('admin.new_survey') }}" id="new-survey-form">
+            <div class="form-group">
+                <label for="title">调查标题 <span class="required-mark">*</span></label>
+                <input type="text" id="title" name="title" class="form-control" 
+                       placeholder="请输入调查标题" required maxlength="100">
+                <div class="form-text">一个简洁明了的标题能够吸引更多参与者</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">调查描述</label>
+                <textarea id="description" name="description" class="form-control" 
+                          rows="4" placeholder="请输入调查描述（可选）"></textarea>
+                <div class="form-text">描述调查的目的和背景，帮助参与者更好地理解</div>
+            </div>
+            
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="active" name="active" checked="checked">
+                <label for="active">创建后立即启用此调查</label>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="ri-check-line"></i> 创建调查
+                </button>
+                <button type="button" class="btn" onclick="window.location.href='{{ url_for('admin.dashboard') }}'">
+                    取消
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.survey-form-container {
+    padding: 20px;
+}
+
+.required-mark {
+    color: var(--danger-color);
+    margin-left: 4px;
+}
+
+.form-text {
+    font-size: 13px;
+    color: var(--muted-color);
+    margin-top: 5px;
+}
+
+#title {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.form-actions {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+</style>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('new-survey-form');
+    const titleInput = document.getElementById('title');
+    
+    form.addEventListener('submit', function(e) {
+        const title = titleInput.value.trim();
+        
+        if (!title) {
+            e.preventDefault();
+            titleInput.classList.add('is-invalid');
+            
+            // 添加错误提示
+            let feedback = titleInput.parentElement.querySelector('.invalid-feedback');
+            if (!feedback) {
+                feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback';
+                titleInput.parentElement.appendChild(feedback);
+            }
+            
+            feedback.textContent = '请输入调查标题';
+            
+            titleInput.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('is-invalid');
+                    feedback.textContent = '';
+                }
+            });
+        }
+    });
+    
+    // 字数统计
+    titleInput.addEventListener('input', function() {
+        const maxLength = this.getAttribute('maxlength');
+        const currentLength = this.value.length;
+        
+        let counter = this.parentElement.querySelector('.char-counter');
+        if (!counter) {
+            counter = document.createElement('div');
+            counter.className = 'char-counter';
+            this.parentElement.appendChild(counter);
+        }
+        
+        counter.textContent = `${currentLength}/${maxLength}`;
+        
+        if (currentLength > maxLength * 0.8) {
+            counter.style.color = currentLength >= maxLength ? 'var(--danger-color)' : 'var(--warning-color)';
+        } else {
+            counter.style.color = 'var(--muted-color)';
+        }
+    });
+    
+    // 触发一次输入事件以初始化字数统计
+    titleInput.dispatchEvent(new Event('input'));
+});
+</script>
+
+<style>
+.char-counter {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    font-size: 12px;
+    color: var(--muted-color);
+}
+
+.form-group {
+    position: relative;
+}
+</style>
+{% endblock %}
+{% endblock content %}

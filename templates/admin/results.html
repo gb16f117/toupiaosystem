@@ -1,0 +1,204 @@
+{% extends "admin/base.html" %}
+
+{% block title %}调查结果 - {{ survey.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/results.css') }}">
+{% endblock %}
+
+{% block header_title %}调查结果: {{ survey.title }}{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('admin.edit_survey', survey_id=survey.id) }}" class="btn">编辑调查</a>
+<a href="{{ url_for('admin.export_results', survey_id=survey.id) }}" class="btn">导出CSV</a>
+{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    <div class="results-summary">
+        <div class="summary-card">
+            <h3>总响应数</h3>
+            <div class="summary-value">{{ responses|length }}</div>
+        </div>
+    </div>
+    
+    <div class="results-details">
+        <h2>问题统计</h2>
+        
+        {% if questions %}
+            {% for question in questions %}
+            <div class="question-result">
+                <h3>{{ loop.index }}. {{ question.text }}</h3>
+                <div class="question-type-badge">{{ {'single': '单选', 'multiple': '多选', 'text': '文本'}[question.question_type] }}</div>
+                
+                {% if question.id in results %}
+                    {% if results[question.id].type == 'text' %}
+                        <div class="text-answers">
+                            <h4>文本回答 ({{ results[question.id].answers|length }})</h4>
+                            {% if results[question.id].answers %}
+                                <ul class="text-answers-list">
+                                {% for answer in results[question.id].answers %}
+                                    <li>{{ answer }}</li>
+                                {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="no-data">暂无回答</p>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="chart-container">
+                            <div class="chart-data" id="chart-{{ question.id }}">
+                                {% for option_id, option_data in results[question.id].options.items() %}
+                                <div class="chart-item">
+                                    <div class="chart-label">{{ option_data.text }}</div>
+                                    <div class="chart-bar-container">
+                                        <div class="chart-bar" style="width: {{ (option_data.count / responses|length * 100) if responses else 0 }}%"></div>
+                                        <div class="chart-value">{{ option_data.count }}</div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="no-data">暂无数据</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <p>此调查还没有添加任何问题</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="responses-list">
+        <h2>个人响应列表</h2>
+        
+        {% if responses %}
+            <div class="table-container">
+                <table class="responses-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>提交时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for response in responses %}
+                        <tr>
+                            <td>{{ response.id }}</td>
+                            <td>{{ response.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            <td>
+                                <button class="btn btn-sm view-response" data-response-id="{{ response.id }}">查看详情</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>此调查还没有收到任何响应</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div id="response-modal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>响应详情</h2>
+        <div id="response-details"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 响应详情模态框
+    const modal = document.getElementById('response-modal');
+    const closeBtn = modal.querySelector('.close');
+    const responseDetails = document.getElementById('response-details');
+    
+    // 关闭模态框
+    closeBtn.addEventListener('click', function() {
+        modal.style.display = 'none';
+    });
+    
+    // 点击外部关闭模态框
+    window.addEventListener('click', function(event) {
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    });
+    
+    // 查看响应详情
+    document.querySelectorAll('.view-response').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const responseId = this.getAttribute('data-response-id');
+            
+            // 显示加载中
+            responseDetails.innerHTML = `<p>正在加载响应 #${responseId} 的详情...</p>`;
+            modal.style.display = 'block';
+            
+            // 发送AJAX请求获取响应详情
+            fetch(`/admin/response/${responseId}/details`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('获取响应详情失败');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 构建响应详情HTML
+                    let html = '<div class="response-info">';
+                    html += `<p><strong>响应ID:</strong> ${data.id}</p>`;
+                    html += `<p><strong>提交时间:</strong> ${data.created_at}</p>`;
+                    
+                    // 遍历问题和答案
+                    data.questions.forEach(question => {
+                        html += '<div class="response-question">';
+                        html += `<h4>${question.text}</h4>`;
+                        
+                        // 根据问题类型显示不同的答案格式
+                        if (question.answers && question.answers.length > 0) {
+                            if (question.type === 'text') {
+                                // 文本题
+                                question.answers.forEach(answer => {
+                                    html += `<p class="response-answer">${answer.value || '(无回答)'}</p>`;
+                                });
+                            } else if (question.type === 'single') {
+                                // 单选题
+                                question.answers.forEach(answer => {
+                                    html += `<p class="response-answer">${answer.value}</p>`;
+                                });
+                            } else if (question.type === 'multiple') {
+                                // 多选题
+                                html += '<ul class="response-answer-list">';
+                                question.answers.forEach(answer => {
+                                    html += `<li>${answer.value}</li>`;
+                                });
+                                html += '</ul>';
+                            }
+                        } else {
+                            html += '<p class="response-answer no-data">(未回答)</p>';
+                        }
+                        
+                        html += '</div>';
+                    });
+                    
+                    html += '</div>';
+                    responseDetails.innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    responseDetails.innerHTML = `<p class="error">获取响应详情失败: ${error.message}</p>`;
+                });
+        });
+    });
+});
+</script>
+{% endblock %}

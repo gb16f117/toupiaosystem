@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}投票系统管理后台{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/normalize.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-modern.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-sidebar">
+            <div class="logo">
+                <h2>投票系统</h2>
+                <p>管理后台</p>
+            </div>
+            <nav class="admin-nav">
+                <ul>
+                    <li><a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if request.endpoint == 'admin.dashboard' }}">
+                        <i class="ri-dashboard-line"></i> <span>仪表盘</span>
+                    </a></li>
+                    <li><a href="{{ url_for('admin.new_survey') }}" class="{{ 'active' if request.endpoint == 'admin.new_survey' }}">
+                        <i class="ri-add-line"></i> <span>创建调查</span>
+                    </a></li>
+                </ul>
+            </nav>
+        </div>
+        
+        <div class="admin-content">
+            <div class="admin-header">
+                <div class="admin-title">
+                    <h1>{% block header_title %}管理后台{% endblock %}</h1>
+                </div>
+                <div class="admin-actions">
+                    {% block header_actions %}{% endblock %}
+                </div>
+            </div>
+            
+            <div class="admin-main">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} fade-in">
+                                <i class="ri-information-line"></i> {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                <div class="fade-in">
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 为所有表单输入添加焦点效果
+        const formControls = document.querySelectorAll('.form-control');
+        formControls.forEach(input => {
+            input.addEventListener('focus', () => {
+                input.parentElement.classList.add('focused');
+            });
+            input.addEventListener('blur', () => {
+                input.parentElement.classList.remove('focused');
+            });
+        });
+        
+        // 自动隐藏提示信息
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                setTimeout(() => {
+                    alert.style.display = 'none';
+                }, 300);
+            }, 5000);
+        });
+    });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

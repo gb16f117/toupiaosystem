@@ -1,0 +1,266 @@
+{% extends "admin/base.html" %}
+
+{% block title %}仪表盘 - 投票系统管理后台{% endblock %}
+
+{% block header_title %}仪表盘{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('admin.new_survey') }}" class="btn btn-primary">
+    <i class="ri-add-line"></i> 创建新调查
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="ri-survey-line"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ surveys|length if surveys else 0 }}</div>
+                <div class="stat-label">总调查数</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="ri-check-double-line"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ surveys|selectattr('active', 'eq', true)|list|length if surveys else 0 }}</div>
+                <div class="stat-label">活跃调查</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="ri-user-voice-line"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">--</div>
+                <div class="stat-label">总参与人次</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="ri-list-check"></i> 调查列表</h2>
+            <div class="card-tools">
+                <div class="search-box">
+                    <input type="text" id="survey-search" class="form-control" placeholder="搜索调查...">
+                    <i class="ri-search-line"></i>
+                </div>
+            </div>
+        </div>
+        
+        {% if surveys %}
+            <div class="table-container">
+                <table class="survey-table" id="surveys-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>标题</th>
+                            <th>状态</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for survey in surveys %}
+                        <tr data-title="{{ survey.title|lower }}">
+                            <td>{{ survey.id }}</td>
+                            <td>
+                                <div class="survey-title">{{ survey.title }}</div>
+                                {% if survey.description %}
+                                <div class="survey-description">{{ survey.description|truncate(60) }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if survey.active %}
+                                <span class="badge badge-active"><i class="ri-checkbox-circle-line"></i> 活跃</span>
+                                {% else %}
+                                <span class="badge badge-inactive"><i class="ri-close-circle-line"></i> 关闭</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ survey.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td class="actions">
+                                <a href="{{ url_for('admin.edit_survey', survey_id=survey.id) }}" class="btn btn-sm" title="编辑调查">
+                                    <i class="ri-edit-line"></i> 编辑
+                                </a>
+                                <a href="{{ url_for('admin.view_results', survey_id=survey.id) }}" class="btn btn-sm btn-success" title="查看结果">
+                                    <i class="ri-bar-chart-line"></i> 结果
+                                </a>
+                                <a href="{{ url_for('user.view_survey', survey_id=survey.id) }}" class="btn btn-sm" target="_blank" title="预览调查">
+                                    <i class="ri-eye-line"></i> 预览
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="ri-survey-line"></i>
+                </div>
+                <p>还没有创建任何调查</p>
+                <a href="{{ url_for('admin.new_survey') }}" class="btn btn-primary">
+                    <i class="ri-add-line"></i> 创建第一个调查
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background-color: white;
+    border-radius: var(--card-radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    transition: var(--transition);
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background-color: rgba(67, 97, 238, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 16px;
+}
+
+.stat-icon i {
+    font-size: 24px;
+    color: var(--primary-color);
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--dark-color);
+    line-height: 1.2;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: var(--muted-color);
+}
+
+.card-tools {
+    display: flex;
+    align-items: center;
+}
+
+.search-box {
+    position: relative;
+    width: 250px;
+}
+
+.search-box input {
+    padding-right: 35px;
+}
+
+.search-box i {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted-color);
+}
+
+.survey-title {
+    font-weight: 500;
+    color: var(--dark-color);
+}
+
+.survey-description {
+    font-size: 13px;
+    color: var(--muted-color);
+    margin-top: 3px;
+}
+
+.empty-state {
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.empty-icon {
+    font-size: 48px;
+    color: var(--muted-color);
+    opacity: 0.5;
+    margin-bottom: 16px;
+}
+
+.actions .btn {
+    margin-right: 5px;
+}
+
+@media (max-width: 768px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .search-box {
+        width: 100%;
+    }
+    
+    .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .card-tools {
+        margin-top: 10px;
+        width: 100%;
+    }
+}
+</style>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 搜索功能
+    const searchInput = document.getElementById('survey-search');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+            const rows = document.querySelectorAll('#surveys-table tbody tr');
+            
+            rows.forEach(row => {
+                const title = row.getAttribute('data-title');
+                if (title.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    }
+});
+</script>
+{% endblock %}
+{% endblock content %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{{ survey.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/survey.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="survey-container">
+    <div class="survey-header">
+        <h1>{{ survey.title }}</h1>
+        <p>{{ survey.description }}</p>
+    </div>
+
+    <form id="survey-form" class="survey-form">
+        {% for question in questions %}
+        <div class="question-container" data-question-id="{{ question.id }}" data-required="{{ question.required|lower }}">
+            <div class="question-header">
+                <h3>{{ loop.index }}. {{ question.text }}</h3>
+                {% if question.required %}
+                <span class="required-badge">必填</span>
+                {% endif %}
+            </div>
+
+            <div class="question-body">
+                {% if question.question_type == 'text' %}
+                    <textarea name="{{ question.id }}" class="text-input" placeholder="请在此输入您的回答..."></textarea>
+                
+                {% elif question.question_type == 'single' %}
+                    {% for option in question.options %}
+                    <div class="option">
+                        <input type="radio" id="option-{{ option.id }}" name="{{ question.id }}" value="{{ option.id }}">
+                        <label for="option-{{ option.id }}">{{ option.text }}</label>
+                    </div>
+                    {% endfor %}
+                
+                {% elif question.question_type == 'multiple' %}
+                    {% for option in question.options %}
+                    <div class="option">
+                        <input type="checkbox" id="option-{{ option.id }}" name="{{ question.id }}[]" value="{{ option.id }}">
+                        <label for="option-{{ option.id }}">{{ option.text }}</label>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">提交</button>
+        </div>
+    </form>
+</div>
+
+<div id="success-modal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>提交成功</h2>
+        <p>感谢您的参与！</p>
+        <button id="back-to-home" class="btn">返回首页</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/survey.js') }}"></script>
+{% endblock %}

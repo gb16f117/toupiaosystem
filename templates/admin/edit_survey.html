@@ -1,0 +1,529 @@
+{% extends "admin/base.html" %}
+
+{% block title %}编辑调查 - {{ survey.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/edit-survey.css') }}">
+{% endblock %}
+
+{% block header_title %}编辑调查: {{ survey.title }}{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('admin.dashboard') }}" class="btn">
+    <i class="ri-arrow-left-line"></i> 返回仪表盘
+</a>
+<a href="{{ url_for('admin.view_results', survey_id=survey.id) }}" class="btn btn-success">
+    <i class="ri-bar-chart-line"></i> 查看结果
+</a>
+<a href="{{ url_for('user.view_survey', survey_id=survey.id) }}" class="btn" target="_blank">
+    <i class="ri-eye-line"></i> 预览
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="edit-survey-container">
+    <div class="survey-info-section card">
+        <div class="card-header">
+            <h2><i class="ri-survey-line"></i> 基本信息</h2>
+            <div class="survey-status">
+                {% if survey.active %}
+                <span class="badge badge-active"><i class="ri-checkbox-circle-line"></i> 已启用</span>
+                {% else %}
+                <span class="badge badge-inactive"><i class="ri-close-circle-line"></i> 已关闭</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <form method="POST" action="{{ url_for('admin.update_survey', survey_id=survey.id) }}" class="survey-info-form">
+            <div class="form-group">
+                <label for="title">调查标题 <span class="required-mark">*</span></label>
+                <input type="text" id="title" name="title" value="{{ survey.title }}" class="form-control" required maxlength="100">
+            </div>
+            
+            <div class="form-group">
+                <label for="description">调查描述</label>
+                <textarea id="description" name="description" class="form-control" rows="4">{{ survey.description }}</textarea>
+                <div class="form-text">描述调查的目的和背景，帮助参与者更好地理解</div>
+            </div>
+            
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="active" name="active" {% if survey.active %}checked="checked"{% endif %}>
+                <label for="active">启用此调查</label>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="ri-save-line"></i> 保存更改
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="questions-section card">
+        <div class="card-header">
+            <h2><i class="ri-question-line"></i> 问题管理</h2>
+            <div class="card-tools">
+                <span class="question-count">{{ questions|length if questions else 0 }} 个问题</span>
+            </div>
+        </div>
+        
+        <div class="questions-list">
+            {% if questions %}
+                <div class="questions-container">
+                    {% for question in questions %}
+                    <div class="question-item" data-id="{{ question.id }}">
+                        <div class="question-header">
+                            <div class="question-number">{{ loop.index }}</div>
+                            <h3>{{ question.text }}</h3>
+                            <div class="question-badges">
+                                <span class="badge badge-type">
+                                    {% if question.question_type == 'single' %}
+                                        <i class="ri-radio-button-line"></i> 单选
+                                    {% elif question.question_type == 'multiple' %}
+                                        <i class="ri-checkbox-multiple-line"></i> 多选
+                                    {% else %}
+                                        <i class="ri-text"></i> 文本
+                                    {% endif %}
+                                </span>
+                                {% if question.required %}
+                                <span class="badge badge-required"><i class="ri-asterisk"></i> 必填</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="question-body">
+                            {% if question.question_type in ['single', 'multiple'] %}
+                                <div class="options-list">
+                                    {% for option in question.options %}
+                                    <div class="option-item">
+                                        {% if question.question_type == 'single' %}
+                                            <i class="ri-radio-button-line"></i>
+                                        {% else %}
+                                            <i class="ri-checkbox-blank-line"></i>
+                                        {% endif %}
+                                        {{ option.text }}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="text-question-placeholder">
+                                    <i class="ri-text"></i> 文本输入框
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="question-actions">
+                            <a href="{{ url_for('admin.edit_question', question_id=question.id) }}" class="btn btn-sm">
+                                <i class="ri-edit-line"></i> 编辑
+                            </a>
+                            <form method="POST" action="{{ url_for('admin.delete_question', question_id=question.id) }}" class="inline-form delete-question-form">
+                                <button type="button" class="btn btn-sm btn-danger delete-question-btn">
+                                    <i class="ri-delete-bin-line"></i> 删除
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="ri-question-line"></i>
+                    </div>
+                    <p>还没有添加任何问题</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="add-question-section">
+            <h3><i class="ri-add-line"></i> 添加新问题</h3>
+            <form method="POST" action="{{ url_for('admin.add_question', survey_id=survey.id) }}" id="add-question-form">
+                <div class="form-group">
+                    <label for="text">问题文本 <span class="required-mark">*</span></label>
+                    <input type="text" id="text" name="text" class="form-control" required placeholder="请输入问题文本">
+                </div>
+                
+                <div class="form-group">
+                    <label for="type">问题类型 <span class="required-mark">*</span></label>
+                    <select id="type" name="type" class="form-control" required>
+                        <option value="text">文本输入</option>
+                        <option value="single">单选题</option>
+                        <option value="multiple">多选题</option>
+                    </select>
+                    <div class="form-text">选择合适的问题类型以获取准确的回答</div>
+                </div>
+                
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="required" name="required">
+                    <label for="required">必填问题</label>
+                </div>
+                
+                <div id="options-container" class="options-container" style="display: none;">
+                    <label>选项 <span class="required-mark">*</span></label>
+                    <div class="options-list">
+                        <div class="option-input">
+                            <input type="text" name="options[]" class="form-control" placeholder="选项 1">
+                            <button type="button" class="btn btn-sm btn-add-option">
+                                <i class="ri-add-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-text">至少添加一个选项</div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ri-add-line"></i> 添加问题
+                    </button>
+                    <button type="reset" class="btn">
+                        <i class="ri-refresh-line"></i> 重置
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.edit-survey-container {
+    gap: 24px;
+}
+
+.survey-info-section, .questions-section {
+    margin-bottom: 0;
+}
+
+.survey-status {
+    display: flex;
+    align-items: center;
+}
+
+.question-count {
+    background-color: rgba(67, 97, 238, 0.1);
+    color: var(--primary-color);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.questions-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.question-item {
+    position: relative;
+    border: 1px solid var(--border-color);
+    border-radius: var(--card-radius);
+    padding: 20px;
+    transition: var(--transition);
+    background-color: white;
+}
+
+.question-item:hover {
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow);
+}
+
+.question-number {
+    position: absolute;
+    left: -10px;
+    top: -10px;
+    width: 28px;
+    height: 28px;
+    background-color: var(--primary-color);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.question-header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-left: 15px;
+}
+
+.question-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+.question-badges {
+    display: flex;
+    gap: 8px;
+}
+
+.question-body {
+    margin: 16px 0;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: var(--input-radius);
+}
+
+.options-list .option-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background-color: #e9ecef;
+    border-radius: var(--input-radius);
+    margin-bottom: 8px;
+}
+
+.options-list .option-item:last-child {
+    margin-bottom: 0;
+}
+
+.options-list .option-item i {
+    color: var(--primary-color);
+}
+
+.text-question-placeholder {
+    padding: 12px;
+    border: 1px dashed #ced4da;
+    border-radius: var(--input-radius);
+    color: var(--muted-color);
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.question-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 16px;
+}
+
+.add-question-section {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.add-question-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    color: var(--primary-color);
+}
+
+.options-container {
+    margin-top: 20px;
+    padding: 16px;
+    background-color: #f8f9fa;
+    border-radius: var(--input-radius);
+    border: 1px solid var(--border-color);
+}
+
+.option-input {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.option-input:last-child {
+    margin-bottom: 0;
+}
+
+.option-input input {
+    flex: 1;
+    margin-right: 10px;
+}
+
+.btn-add-option, .btn-remove-option {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    padding: 0;
+}
+
+.btn-add-option {
+    background-color: var(--success-color);
+}
+
+.btn-remove-option {
+    background-color: var(--danger-color);
+}
+
+.empty-state {
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.empty-icon {
+    font-size: 48px;
+    color: var(--muted-color);
+    opacity: 0.5;
+    margin-bottom: 16px;
+}
+
+.required-mark {
+    color: var(--danger-color);
+    margin-left: 4px;
+}
+
+.form-text {
+    font-size: 13px;
+    color: var(--muted-color);
+    margin-top: 5px;
+}
+
+@media (max-width: 768px) {
+    .question-header {
+        flex-direction: column;
+    }
+    
+    .question-badges {
+        margin-top: 8px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const typeSelect = document.getElementById('type');
+    const optionsContainer = document.getElementById('options-container');
+    const addOptionBtn = document.querySelector('.btn-add-option');
+    
+    // 问题类型变更时显示/隐藏选项区域
+    typeSelect.addEventListener('change', function() {
+        if (this.value === 'single' || this.value === 'multiple') {
+            optionsContainer.style.display = 'block';
+        } else {
+            optionsContainer.style.display = 'none';
+        }
+    });
+    
+    // 添加选项按钮
+    addOptionBtn.addEventListener('click', function() {
+        // 获取当前表单中的选项列表
+        const optionsList = this.closest('.options-container').querySelector('.options-list');
+        const optionCount = optionsList.querySelectorAll('.option-input').length;
+        
+        const newOption = document.createElement('div');
+        newOption.className = 'option-input';
+        newOption.innerHTML = `
+            <input type="text" name="options[]" class="form-control" placeholder="选项 ${optionCount + 1}">
+            <button type="button" class="btn btn-sm btn-remove-option">
+                <i class="ri-subtract-line"></i>
+            </button>
+        `;
+        
+        optionsList.appendChild(newOption);
+        
+        // 为新添加的删除按钮绑定事件
+        newOption.querySelector('.btn-remove-option').addEventListener('click', function() {
+            optionsList.removeChild(newOption);
+        });
+    });
+    
+    // 为所有已存在的删除选项按钮绑定事件
+    document.querySelectorAll('.btn-remove-option').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const optionInput = this.closest('.option-input');
+            optionInput.parentNode.removeChild(optionInput);
+        });
+    });
+    
+    // 为表单添加提交验证
+    document.getElementById('add-question-form').addEventListener('submit', function(e) {
+        const type = typeSelect.value;
+        if ((type === 'single' || type === 'multiple')) {
+            const options = this.querySelectorAll('input[name="options[]"]');
+            let hasValue = false;
+            
+            for (let option of options) {
+                if (option.value.trim()) {
+                    hasValue = true;
+                    break;
+                }
+            }
+            
+            if (!hasValue) {
+                e.preventDefault();
+                
+                // 显示错误提示
+                const optionsContainer = document.getElementById('options-container');
+                let errorMsg = optionsContainer.querySelector('.error-message');
+                
+                if (!errorMsg) {
+                    errorMsg = document.createElement('div');
+                    errorMsg.className = 'error-message';
+                    errorMsg.style.color = 'var(--danger-color)';
+                    errorMsg.style.marginTop = '8px';
+                    errorMsg.style.fontSize = '14px';
+                    optionsContainer.appendChild(errorMsg);
+                }
+                
+                errorMsg.innerHTML = '<i class="ri-error-warning-line"></i> 请至少添加一个选项';
+                
+                // 滚动到错误位置
+                optionsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    });
+    
+    // 删除问题确认
+    document.querySelectorAll('.delete-question-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            if (confirm('确定要删除这个问题吗？此操作无法撤销。')) {
+                this.closest('form').submit();
+            }
+        });
+    });
+    
+    // 拖拽排序功能准备
+    // 注意：这里只是UI准备，实际排序功能需要后端支持
+    const questionItems = document.querySelectorAll('.question-item');
+    questionItems.forEach(item => {
+        item.setAttribute('draggable', 'true');
+        
+        // 添加拖拽手柄
+        const header = item.querySelector('.question-header');
+        const dragHandle = document.createElement('div');
+        dragHandle.className = 'drag-handle';
+        dragHandle.innerHTML = '<i class="ri-drag-move-line"></i>';
+        dragHandle.title = '拖拽排序';
+        header.prepend(dragHandle);
+    });
+});
+</script>
+
+<style>
+.drag-handle {
+    cursor: move;
+    color: var(--muted-color);
+    margin-right: 8px;
+    opacity: 0.5;
+    transition: var(--transition);
+}
+
+.question-item:hover .drag-handle {
+    opacity: 1;
+}
+
+.error-message {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}投票系统 - 可用调查{% endblock %}
+
+{% block content %}
+<div class="user-header">
+    <h1>投票系统</h1>
+    <p>请选择您要参与的调查</p>
+</div>
+
+<div class="survey-list">
+    {% if surveys %}
+        {% for survey in surveys %}
+            <div class="survey-card">
+                <h2>{{ survey.title }}</h2>
+                <p>{{ survey.description }}</p>
+                <a href="{{ url_for('user.view_survey', survey_id=survey.id) }}" class="btn">参与调查</a>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <p>当前没有可用的调查</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

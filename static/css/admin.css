@@ -1,0 +1,336 @@
+/* 管理后台样式 */
+:root {
+    --sidebar-width: 250px;
+    --header-height: 60px;
+    --primary-color: #3498db;
+    --secondary-color: #2980b9;
+    --success-color: #2ecc71;
+    --danger-color: #e74c3c;
+    --warning-color: #f39c12;
+    --light-color: #f5f5f5;
+    --dark-color: #333;
+    --text-color: #444;
+    --border-color: #ddd;
+    --shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* 管理后台布局 */
+.admin-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--dark-color);
+    color: white;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.admin-content {
+    flex: 1;
+    margin-left: var(--sidebar-width);
+}
+
+.admin-header {
+    height: var(--header-height);
+    background-color: white;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    box-shadow: var(--shadow);
+}
+
+.admin-main {
+    padding: 20px;
+    background-color: #f9f9f9;
+    min-height: calc(100vh - var(--header-height));
+}
+
+/* 侧边栏样式 */
+.logo {
+    padding: 20px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logo h2 {
+    margin: 0;
+    color: white;
+}
+
+.logo p {
+    margin: 5px 0 0;
+    font-size: 14px;
+    opacity: 0.7;
+}
+
+.admin-nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.admin-nav li {
+    margin: 0;
+}
+
+.admin-nav a {
+    display: block;
+    padding: 15px 20px;
+    color: white;
+    text-decoration: none;
+    transition: background-color 0.3s;
+}
+
+.admin-nav a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.admin-nav a.active {
+    background-color: var(--primary-color);
+}
+
+/* 表格样式 */
+.table-container {
+    overflow-x: auto;
+    margin-bottom: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    box-shadow: var(--shadow);
+}
+
+th, td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+th {
+    background-color: #f5f5f5;
+    font-weight: bold;
+}
+
+tr:hover {
+    background-color: #f9f9f9;
+}
+
+/* 卡片样式 */
+.card {
+    background-color: white;
+    border-radius: 5px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+}
+
+.card-header {
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-header h2 {
+    margin: 0;
+}
+
+/* 徽章样式 */
+.badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.badge-active {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.badge-inactive {
+    background-color: #ccc;
+    color: #666;
+}
+
+.badge-required {
+    background-color: var(--danger-color);
+    color: white;
+}
+
+.badge-type {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* 仪表盘样式 */
+.dashboard {
+    margin-top: 20px;
+}
+
+.survey-table-container {
+    margin-top: 20px;
+}
+
+.actions {
+    display: flex;
+    gap: 5px;
+}
+
+/* 登录页面样式 */
+.login-page {
+    background-color: #f5f5f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.login-container {
+    background-color: white;
+    border-radius: 5px;
+    width: 100%;
+    max-width: 400px;
+    padding: 30px;
+    box-shadow: var(--shadow);
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-header h1 {
+    margin: 0;
+    color: var(--primary-color);
+}
+
+/* 编辑调查页面样式 */
+.edit-survey-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+.survey-info-section, 
+.questions-section,
+.add-question-section {
+    background-color: white;
+    border-radius: 5px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+}
+
+.questions-list {
+    margin-top: 20px;
+}
+
+.question-item {
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.question-badges {
+    display: flex;
+    gap: 5px;
+    margin-top: 5px;
+}
+
+.question-body {
+    margin: 15px 0;
+    padding: 10px;
+    background-color: #f9f9f9;
+    border-radius: 4px;
+}
+
+.options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.option-item {
+    padding: 5px 10px;
+    background-color: #eee;
+    border-radius: 3px;
+}
+
+.text-question-placeholder {
+    padding: 10px;
+    border: 1px dashed #ccc;
+    border-radius: 4px;
+    color: #888;
+}
+
+.question-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.inline-form {
+    display: inline;
+}
+
+/* 添加问题表单 */
+.options-container {
+    margin-top: 15px;
+}
+
+.option-input {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.option-input input {
+    flex: 1;
+    margin-right: 10px;
+}
+
+/* 响应式调整 */
+@media (min-width: 992px) {
+    .edit-survey-container {
+        grid-template-columns: 1fr 2fr;
+    }
+    
+    .questions-section {
+        grid-column: 2;
+        grid-row: 1 / 3;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-sidebar {
+        width: 60px;
+        overflow: hidden;
+    }
+    
+    .admin-content {
+        margin-left: 60px;
+    }
+    
+    .logo h2, .logo p {
+        display: none;
+    }
+    
+    .admin-nav a {
+        padding: 15px;
+        text-align: center;
+    }
+    
+    .admin-nav a span {
+        display: none;
+    }
+}
